@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: One row per customer. Renamed, cast, and deduplicated (keeps the most recently loaded record per customer_id).
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: One row per order. Renamed and cast; status normalized to lowercase.
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+      - name: order_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'cancelled']
+
+  - name: stg_order_items
+    description: One row per line item on an order.
+    columns:
+      - name: order_item_id
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+
+  - name: stg_products
+    description: One row per product.
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_stock_moves
+    description: One row per stock movement event.
+    columns:
+      - name: stock_move_id
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        tests:
+          - not_null

@@ -1,0 +1,7 @@
+dbtlib:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: 'dbtlib.duckdb'
+      threads: 4

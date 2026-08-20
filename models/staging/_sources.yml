@@ -1,0 +1,49 @@
+version: 2
+
+sources:
+  - name: dbtlib_crm
+    description: >
+      Customer records from the CRM / app database. This package does not ship raw data —
+      point these at your own tables via the vars below, or override with a source override
+      in the installing project (https://docs.getdbt.com/reference/resource-properties/overrides).
+    database: "{{ var('dbtlib_crm_database', target.database) }}"
+    schema: "{{ var('dbtlib_crm_schema', 'raw') }}"
+    tables:
+      - name: raw_customers
+        identifier: "{{ var('dbtlib_raw_customers_identifier', 'raw_customers') }}"
+        description: >
+          One row per customer load. May contain duplicate rows per customer_id from
+          repeated extracts; stg_customers keeps the most recently loaded row.
+          Expected columns: customer_id, first_name, last_name, email, source_system,
+          created_at, _loaded_at.
+
+  - name: dbtlib_ecommerce
+    description: Orders and their line items from the app database.
+    database: "{{ var('dbtlib_ecommerce_database', target.database) }}"
+    schema: "{{ var('dbtlib_ecommerce_schema', 'raw') }}"
+    tables:
+      - name: raw_orders
+        identifier: "{{ var('dbtlib_raw_orders_identifier', 'raw_orders') }}"
+        description: >
+          One row per order. Expected columns: order_id, customer_id, status, ordered_at.
+      - name: raw_order_items
+        identifier: "{{ var('dbtlib_raw_order_items_identifier', 'raw_order_items') }}"
+        description: >
+          One row per order line item. Expected columns: order_item_id, order_id,
+          product_id, quantity, unit_price.
+
+  - name: dbtlib_inventory
+    description: Product catalog and stock movement events from the inventory system.
+    database: "{{ var('dbtlib_inventory_database', target.database) }}"
+    schema: "{{ var('dbtlib_inventory_schema', 'raw') }}"
+    tables:
+      - name: raw_products
+        identifier: "{{ var('dbtlib_raw_products_identifier', 'raw_products') }}"
+        description: >
+          One row per product. Expected columns: product_id, product_name, category,
+          unit_cost, unit_price.
+      - name: raw_stock_moves
+        identifier: "{{ var('dbtlib_raw_stock_moves_identifier', 'raw_stock_moves') }}"
+        description: >
+          One row per stock movement event. Expected columns: stock_move_id, product_id,
+          moved_at, quantity_delta, reason (e.g. initial_stock, sale, restock, adjustment).

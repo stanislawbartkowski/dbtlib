@@ -1,0 +1,9 @@
+# This project uses dbt-fusion, a standalone compiled CLI binary rather than
+# a pip package, so it cannot be pinned here. It is already installed at
+# ~/.local/bin/dbt. To (re)install or update it:
+#   dbt system update
+#   # or, on a fresh machine:
+#   curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh
+#
+# No additional Python packages are required to build/run/test the models
+# in this project (models/example/) against DuckDB.

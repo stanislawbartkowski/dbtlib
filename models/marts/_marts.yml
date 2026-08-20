@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per customer, with order history and lifetime value.
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_orders
+    description: One row per order, with line-item counts and totals rolled up.
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+
+  - name: fct_inventory
+    description: Daily stock-on-hand snapshot per product, forward-filled from the stock ledger.
+    columns:
+      - name: snapshot_date
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: stock_on_hand
+        tests:
+          - not_null
